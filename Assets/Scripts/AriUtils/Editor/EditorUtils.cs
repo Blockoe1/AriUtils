@@ -24,5 +24,17 @@ namespace AriUtils.Editor
         {
             return t1 == t2 || t1.IsSubclassOf(t2) || t2.IsSubclassOf(t1);
         }
+
+        /// <summary>
+        /// Draws the default script field that is shown by default in inspectors.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="monoBehavObj"></param>
+        public static void DrawScriptField<T>(T monoBehavObj) where T : MonoBehaviour
+        {
+            GUI.enabled = false;
+            EditorGUILayout.ObjectField("Script", MonoScript.FromMonoBehaviour(monoBehavObj), typeof(T), false);
+            GUI.enabled = true;
+        }
     }
 }
