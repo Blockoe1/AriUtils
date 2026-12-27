@@ -44,6 +44,8 @@ namespace AriUtils
         /// <param name="collection">THe collection to loop the index within.</param>
         /// <param name="index">The current value of the index.</param>
         /// <returns> The looped index value.</returns>
+        [Obsolete(" bool LoopIndex(IEnumerable<T>, ref int index) is obsolete.  " +
+            "Use int LoopIndex(IEnumeraboe<T>, int index, out bool didLoop) instead.")]
         public static bool LoopIndex<T>(IEnumerable<T> collection, ref int index)
         {
             bool didLoop = false;
@@ -58,6 +60,33 @@ namespace AriUtils
                 index += collection.Count();
             }
             return didLoop;
+        }
+
+        /// <summary>
+        /// Loops an index around if it exceeds the bounds of a collection.
+        /// </summary>
+        /// <typeparam name="T">The type stored in the collection.</typeparam>
+        /// <param name="collection">The collection to loop the index within.</param>
+        /// <param name="index">The current value of the index.</param>
+        /// <returns> The looped index value.</returns>
+        public static int LoopIndex<T>(IEnumerable<T> collection, int index)
+        {
+            return ((index % collection.Count()) + collection.Count()) % collection.Count();
+        }
+
+        /// <summary>
+        /// Loops an index around if it exceeds the bounds of a collection.
+        /// </summary>
+        /// <typeparam name="T">The type stored in the collection.</typeparam>
+        /// <param name="collection">The collection to loop the index within.</param>
+        /// <param name="index">The current value of the index.</param>
+        /// <param name="didLoop">True if the index was looped, false if otherwise.</param>
+        /// <returns> The looped index value.</returns>
+        public static int LoopIndex<T>(IEnumerable<T> collection, int index, out bool didLoop)
+        {
+            int loopedIndex = ((index % collection.Count()) + collection.Count()) % collection.Count();
+            didLoop = index == loopedIndex;
+            return loopedIndex;
         }
 
         /// <summary>

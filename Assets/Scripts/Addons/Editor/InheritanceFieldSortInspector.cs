@@ -16,7 +16,7 @@ using UnityEngine;
 
 namespace AriUtils.Editor
 {
-    [CustomEditor(typeof(MonoBehaviour), true)]
+    //[CustomEditor(typeof(MonoBehaviour), true)]
     public class InheritanceFieldSortInspector : UnityEditor.Editor
     {
         /// <summary>
