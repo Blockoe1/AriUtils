@@ -124,17 +124,10 @@ namespace AriUtils.Editor
 
                     void DrawProperty(SerializedProperty property)
                     {
-                        float childHeight = EditorGUI.GetPropertyHeight(property, true);
-                        Rect childRect = new Rect(fullRect.x, yOffset, fullRect.width, childHeight);
-
-                        // Draw the child property field.
-                        EditorGUI.PropertyField(childRect, property, true);
-
-                        // Move to the next property.
-                        yOffset += childHeight + EditorGUIUtility.standardVerticalSpacing;
+                        EditorUtils.DrawPropertySequential(property, fullRect, ref yOffset);
                     }
 
-                    LoopForProperties(DrawProperty, property);
+                    EditorUtils.LoopForProperties(DrawProperty, property);
 
                     EditorGUI.indentLevel--;
                 }
@@ -185,58 +178,19 @@ namespace AriUtils.Editor
             property.serializedObject.ApplyModifiedProperties();
         }
 
-        /// <summary>
-        /// Loops through the child properties in a given SerializedProperty and calls a propertyFunc on 
-        /// copies of the property.
-        /// </summary>
-        /// <param name="propertyFunc">The function to call on copies of the base property's children.</param>
-        /// <param name="baseProperty">The base property to run the function on the children of.</param>
-        private static void LoopForProperties(Action<SerializedProperty> propertyFunc, SerializedProperty baseProperty)
-        {
-            // Copy the property so that the original property iterator is not affected.
-            SerializedProperty copy = baseProperty.Copy();
-            SerializedProperty end = copy.GetEndProperty();
-
-            // Tracks if the loop should enter child properties. Only need to enter children the first loop, as
-            // further children will be drawn automatically.
-            bool enterChildren = true;
-            // Loop over all the properties in the copy until we hit the end property.
-            while (copy.NextVisible(enterChildren) && !SerializedProperty.EqualContents(copy, end))
-            {
-                //Skip the default m_Script property
-                if (copy.name.Equals("m_Script", StringComparison.Ordinal))
-                {
-                    enterChildren = false;
-                    continue;
-                }
-
-                propertyFunc(copy);
-
-                enterChildren = false;
-            }
-        }
-
         #region Static Utilities
         /// <summary>
-        /// Specifies the total height taken up by this property.
+        /// Gets the height of an expanded subclass.
         /// </summary>
         /// <param name="property"></param>
         /// <returns></returns>
         public static float GetSubclassPropertyHeight(SerializedProperty property)
         {
-            float height = EditorGUIUtility.singleLineHeight;
-
-            // If we have a class selected, then loop through all of it's properties and add their heights to the total.
             if (property.managedReferenceValue != null && property.isExpanded)
             {
-                void IncreaseHeight(SerializedProperty ppt)
-                {
-                    height += EditorGUI.GetPropertyHeight(ppt, true) + EditorGUIUtility.standardVerticalSpacing;
-                }
-
-                LoopForProperties(IncreaseHeight, property);
+                return EditorUtils.GetNestedTotalHeight(property) + EditorGUIUtility.singleLineHeight;
             }
-            return height;
+            return EditorGUIUtility.singleLineHeight - EditorGUIUtility.standardVerticalSpacing;
         }
         #endregion
     }

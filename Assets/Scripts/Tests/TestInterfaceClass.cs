@@ -4,6 +4,7 @@ using UnityEngine;
 public class TestInterfaceClass : ITestInterface
 {
     [SerializeField] private float param;
+    [SerializeField] private float param2;
 
     public void TestFunction()
     {

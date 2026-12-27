@@ -62,7 +62,7 @@ namespace AriUtils.Editor
             }
             else
             {
-                return 0;
+                return -EditorGUIUtility.standardVerticalSpacing;
             }
         }
     }
